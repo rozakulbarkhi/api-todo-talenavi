@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTodoRequest;
 use App\Http\Requests\TodoReportRequest;
 use App\Models\Todo;
+use App\TodoStatus;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Response;
 
@@ -15,6 +16,9 @@ class TodoController extends Controller
     public function store(StoreTodoRequest $request)
     {
         $todo = Todo::create($request->validated());
+
+        $todo->status = $todo->status ?? TodoStatus::PENDING->value;
+
         return response()->json([
             'success' => true,
             'message' => 'Create todo successfully',
