@@ -32,7 +32,6 @@ class TodoReportRequest extends FormRequest
             'max' => 'nullable|numeric|min:0|gte:min',
             'status' => 'nullable|in:' . implode(',', array_column(TodoStatus::cases(), 'value')),
             'priority' => 'nullable|string|max:1000',
-            'format' => 'nullable|in:excel,json',
         ];
     }
 
@@ -46,7 +45,6 @@ class TodoReportRequest extends FormRequest
             'max.numeric' => 'The maximum time tracked must be a number.',
             'max.gte' => 'The maximum time tracked must be greater than or equal to minimum.',
             'priority.string' => 'The priority must be a string of comma-separated values.',
-            'format.in' => 'The format must be either excel or json.',
         ];
     }
 

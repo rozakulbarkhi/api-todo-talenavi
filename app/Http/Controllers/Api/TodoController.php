@@ -68,35 +68,6 @@ class TodoController extends Controller
             ->orderBy('priority', 'desc')
             ->get();
 
-        $format = $request->input('format', 'excel');
-
-        if ($format === 'json') {
-            $totalCount = $todos->count();
-            $totalTimeTracked = $todos->sum('time_tracked');
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Todo report generated successfully',
-                'data' => [
-                    'todos' => $todos->map(function ($todo) {
-                        return [
-                            'title' => $todo->title,
-                            'assignee' => $todo->assignee,
-                            'due_date' => $todo->due_date->format('Y-m-d'),
-                            'time_tracked' => $todo->time_tracked,
-                            'status' => $todo->status->value,
-                            'priority' => $todo->priority->value,
-                        ];
-                    }),
-                    'summary' => [
-                        'total_todos' => $totalCount,
-                        'total_time_tracked' => $totalTimeTracked,
-                    ],
-                ],
-                'filters_applied' => $request->validated(),
-            ]);
-        }
-
         $filename = 'todo-report-' . now()->format('Y-m-d-H-i-s') . '.xlsx';
 
         return Excel::download(
