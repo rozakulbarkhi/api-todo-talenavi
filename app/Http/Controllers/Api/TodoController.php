@@ -76,4 +76,109 @@ class TodoController extends Controller
             \Maatwebsite\Excel\Excel::XLSX
         );
     }
+
+    public function chart()
+    {
+        $type = request('type');
+
+        if (!$type) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Type parameter is required. Must be one of: status, priority, assignee',
+            ], 400);
+        }
+
+        if (!in_array($type, ['status', 'priority', 'assignee'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid chart type. Must be one of: status, priority, assignee'
+            ], 400);
+        }
+
+        switch ($type) {
+            case 'status':
+                return $this->getStatusSummary();
+            case 'priority':
+                return $this->getPrioritySummary();
+            case 'assignee':
+                return $this->getAssigneeSummary();
+        }
+    }
+
+    private function getStatusSummary()
+    {
+        $statusCounts = Todo::selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->toArray();
+
+        $statusSummary = [
+            'pending' => $statusCounts['pending'] ?? 0,
+            'open' => $statusCounts['open'] ?? 0,
+            'in_progress' => $statusCounts['in_progress'] ?? 0,
+            'completed' => $statusCounts['completed'] ?? 0,
+        ];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status summary generated successfully',
+            'data' => [
+                'status_summary' => $statusSummary,
+            ],
+        ]);
+    }
+
+    private function getPrioritySummary()
+    {
+        $priorityCounts = Todo::selectRaw('priority, COUNT(*) as count')
+            ->groupBy('priority')
+            ->pluck('count', 'priority')
+            ->toArray();
+
+        $prioritySummary = [
+            'low' => $priorityCounts['low'] ?? 0,
+            'medium' => $priorityCounts['medium'] ?? 0,
+            'high' => $priorityCounts['high'] ?? 0,
+        ];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Priority summary generated successfully',
+            'data' => [
+                'priority_summary' => $prioritySummary,
+            ],
+        ]);
+    }
+
+    private function getAssigneeSummary()
+    {
+        $assignees = Todo::select('assignee')
+            ->distinct()
+            ->whereNotNull('assignee')
+            ->pluck('assignee');
+
+        $assigneeSummary = [];
+
+        foreach ($assignees as $assignee) {
+            $totalTodos = Todo::where('assignee', $assignee)->count();
+            $totalPendingTodos = Todo::where('assignee', $assignee)
+                ->where('status', 'pending')
+                ->count();
+            $totalTimeTrackedCompletedTodos = Todo::where('assignee', $assignee)
+                ->where('status', 'completed')
+                ->sum('time_tracked');
+
+            $assigneeSummary[$assignee] = [
+                'total_todos' => $totalTodos,
+                'total_pending_todos' => $totalPendingTodos,
+                'total_timetracked_completed_todos' => $totalTimeTrackedCompletedTodos
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Assignee summary generated successfully',
+            'data' => $assigneeSummary
+        ]);
+    }
 }

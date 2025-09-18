@@ -9,4 +9,5 @@ Route::prefix("/todo")
     ->group(function () {
         Route::post('', 'store')->name('store');
         Route::get('report', 'report')->name('report');
+        Route::get('chart', 'chart')->name('chart');
     });
