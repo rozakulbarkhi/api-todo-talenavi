@@ -249,7 +249,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🔗 Link
 
--   **Postman Collection**: [View Collection](https://rozakulbarkhi.postman.co/workspace/My-Workspace~6d2b7cbe-0dad-4435-88c7-2744c0f4e77b/collection/48583641-b5c50655-e760-49b6-9891-03c37856eb69?action=share&creator=48583641)
+-   **Postman Collection**: [View Collection](https://rozakulbarkhi.postman.co/workspace/My-Workspace~6d2b7cbe-0dad-4435-88c7-2744c0f4e77b/request/48583641-2f25369c-7e3c-48c8-bdf1-cf35c56a2eff?action=share&creator=48583641&active-environment=48583641-6b9fa81d-ae2c-49ad-a3fd-9fa8db1f9844)
 
 ---
 
