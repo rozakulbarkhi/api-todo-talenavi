@@ -8,4 +8,5 @@ Route::prefix("/todo")
     ->controller(TodoController::class)
     ->group(function () {
         Route::post('', 'store')->name('store');
+        Route::get('report', 'report')->name('report');
     });
